@@ -1,0 +1,36 @@
+# Runs after every update of main (each merged pull request)
+trigger:
+  - main
+
+# Any online agent of the Default pool can take the job
+pool:
+  name: Default
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '20.x'
+    displayName: 'Install Node.js'
+
+  - script: npm install
+    displayName: 'Install dependencies'
+
+  - script: npm run build
+    displayName: 'Build TypeScript'
+
+  - script: npm run format:check
+    displayName: 'Check formatting with Prettier'
+
+  - script: npm run lint
+    displayName: 'Lint with ESLint'
+
+  - script: npm run test:coverage
+    displayName: 'Run tests with coverage'
+
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: '**/junit.xml'
+      failTaskOnFailedTests: true
+    displayName: 'Publish test results'
