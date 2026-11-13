@@ -1,5 +1,32 @@
-import { bookings, resetData, rooms, users } from '../src/models/data';
-import { describe, expect, it } from '@jest/globals';
+import {
+  bookings,
+  getNextBookingId,
+  getNextRoomId,
+  getNextUserId,
+  resetData,
+  rooms,
+  users,
+} from '../src/models/data';
+import { beforeEach, describe, expect, it } from '@jest/globals';
+
+describe('id generation', () => {
+  beforeEach(() => {
+    resetData();
+  });
+
+  it('should start at 1 and increment', () => {
+    expect(getNextRoomId()).toBe(1);
+    expect(getNextRoomId()).toBe(2);
+    expect(getNextUserId()).toBe(1);
+    expect(getNextBookingId()).toBe(1);
+  });
+
+  it('should restart at 1 after resetData', () => {
+    getNextRoomId();
+    resetData();
+    expect(getNextRoomId()).toBe(1);
+  });
+});
 
 describe('resetData', () => {
   it('should empty all the arrays', () => {

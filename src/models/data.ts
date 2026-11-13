@@ -10,4 +10,24 @@ export function resetData(): void {
   rooms.length = 0;
   users.length = 0;
   bookings.length = 0;
+
+  nextRoomId = 1;
+  nextUserId = 1;
+  nextBookingId = 1;
+}
+
+let nextRoomId = 1;
+let nextUserId = 1;
+let nextBookingId = 1;
+
+export function getNextRoomId(): number {
+  return nextRoomId++;
+}
+
+export function getNextUserId(): number {
+  return nextUserId++;
+}
+
+export function getNextBookingId(): number {
+  return nextBookingId++;
 }
