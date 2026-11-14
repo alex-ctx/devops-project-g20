@@ -1,5 +1,5 @@
 // src/index.ts
-import { app } from "./app"
+import { app } from './app';
 
 const port = 3000;
 
