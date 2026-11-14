@@ -6,5 +6,6 @@ describe('app', () => {
   it('should answer 404 on an unknown route', async () => {
     const response = await request(app).get('/unknown');
     expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Route not found' });
   });
 });
