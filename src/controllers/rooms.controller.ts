@@ -1,7 +1,11 @@
 import { Request, Response, Router } from 'express';
 import { bookings, getNextRoomId, rooms } from '../models/data';
 import { Room } from '../models/room.model';
-import { isValidRoom } from '../utils/rooms.utils';
+import {
+  filterRooms,
+  isValidRoom,
+  parseRoomFilters,
+} from '../utils/rooms.utils';
 
 export const roomsController = Router();
 
@@ -12,9 +16,14 @@ function findRoom(id: string): Room | undefined {
   return rooms.find((room) => room.id === Number(id));
 }
 
-// GET /rooms: list of all the rooms
-roomsController.get('/', (_req: Request, res: Response) => {
-  res.status(200).json(rooms);
+// GET /rooms: list of the rooms, with optional filters
+roomsController.get('/', (req: Request, res: Response) => {
+  const filters = parseRoomFilters(req.query);
+  if (!filters) {
+    res.status(400).json({ error: 'Invalid filters' });
+    return;
+  }
+  res.status(200).json(filterRooms(rooms, filters));
 });
 
 // GET /rooms/:id: details of one room

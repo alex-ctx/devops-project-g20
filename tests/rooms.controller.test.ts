@@ -132,3 +132,51 @@ describe('rooms endpoints', () => {
     });
   });
 });
+
+describe('GET /rooms with filters', () => {
+  beforeEach(async () => {
+    resetData();
+    await request(app)
+      .post('/rooms')
+      .send({
+        name: 'Room A',
+        capacity: 12,
+        floor: 2,
+        equipment: ['projector', 'whiteboard'],
+      });
+    await request(app)
+      .post('/rooms')
+      .send({
+        name: 'Meeting room',
+        capacity: 6,
+        floor: 1,
+        equipment: ['whiteboard'],
+      });
+  });
+
+  it('should combine the filters', async () => {
+    const response = await request(app)
+      .get('/rooms')
+      .query({ minCapacity: 10, equipment: 'projector' });
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0].name).toBe('Room A');
+  });
+
+  it('should search the name without taking the case into account', async () => {
+    const response = await request(app)
+      .get('/rooms')
+      .query({ name: 'MEETING' });
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0].name).toBe('Meeting room');
+  });
+
+  it('should answer 400 on an invalid filter', async () => {
+    const response = await request(app)
+      .get('/rooms')
+      .query({ minCapacity: 'abc' });
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid filters' });
+  });
+});
