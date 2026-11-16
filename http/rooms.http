@@ -1,0 +1,53 @@
+### Get all the rooms
+GET http://localhost:3000/rooms HTTP/1.1
+
+### Search rooms with filters
+GET http://localhost:3000/rooms?minCapacity=10&equipment=projector HTTP/1.1
+
+### Search rooms by name (case insensitive)
+GET http://localhost:3000/rooms?name=room HTTP/1.1
+
+### Invalid filter (400)
+GET http://localhost:3000/rooms?minCapacity=abc HTTP/1.1
+
+### Create a room
+POST http://localhost:3000/rooms HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "Room A",
+  "capacity": 12,
+  "floor": 2,
+  "equipment": ["projector", "whiteboard"]
+}
+
+### Create a room with invalid data (400)
+POST http://localhost:3000/rooms HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "",
+  "capacity": 0,
+  "floor": 2,
+  "equipment": []
+}
+
+### Get one room
+GET http://localhost:3000/rooms/1 HTTP/1.1
+
+### Get an unknown room (404)
+GET http://localhost:3000/rooms/99 HTTP/1.1
+
+### Update a room
+PUT http://localhost:3000/rooms/1 HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "Room A",
+  "capacity": 20,
+  "floor": 2,
+  "equipment": ["projector"]
+}
+
+### Delete a room
+DELETE http://localhost:3000/rooms/1 HTTP/1.1
