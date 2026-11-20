@@ -41,3 +41,18 @@ export function isValidBooking(data: unknown): data is Omit<Booking, 'id'> {
 
   return true;
 }
+
+// Two bookings overlap if they are for the same room, on the same date,
+// and their time slots overlap (slots that only touch, like 10:00-11:00
+// and 11:00-12:00, do not overlap)
+export function overlaps(
+  a: Omit<Booking, 'id'>,
+  b: Omit<Booking, 'id'>,
+): boolean {
+  return (
+    a.roomId === b.roomId &&
+    a.date === b.date &&
+    a.startTime < b.endTime &&
+    b.startTime < a.endTime
+  );
+}
