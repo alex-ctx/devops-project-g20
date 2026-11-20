@@ -1,7 +1,7 @@
 import { Request, Response, Router } from 'express';
 import { bookings, getNextBookingId, rooms, users } from '../models/data';
 import { Booking } from '../models/booking.model';
-import { isValidBooking } from '../utils/bookings.utils';
+import { isValidBooking, overlaps } from '../utils/bookings.utils';
 
 export const bookingsController = Router();
 
@@ -23,6 +23,10 @@ bookingsController.post('/', (req: Request, res: Response) => {
   }
   if (!users.some((user) => user.id === data.userId)) {
     res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  if (bookings.some((existing) => overlaps(existing, data))) {
+    res.status(409).json({ error: 'Booking overlaps an existing booking' });
     return;
   }
   const booking: Booking = {
