@@ -6,6 +6,7 @@ import {
   isValidRoom,
   parseRoomFilters,
 } from '../utils/rooms.utils';
+import { RoomsMapper } from '../mappers/rooms.mapper';
 
 export const roomsController = Router();
 
@@ -23,7 +24,8 @@ roomsController.get('/', (req: Request, res: Response) => {
     res.status(400).json({ error: 'Invalid filters' });
     return;
   }
-  res.status(200).json(filterRooms(rooms, filters));
+  const result = filterRooms(rooms, filters);
+  res.status(200).json(result.map((room) => RoomsMapper.toRoomDTO(room)));
 });
 
 // GET /rooms/:id: details of one room
@@ -33,7 +35,7 @@ roomsController.get('/:id', (req: Request, res: Response) => {
     res.status(404).json({ error: 'Room not found' });
     return;
   }
-  res.status(200).json(room);
+  res.status(200).json(RoomsMapper.toRoomDTO(room));
 });
 
 // POST /rooms: creation of a room
@@ -45,13 +47,10 @@ roomsController.post('/', (req: Request, res: Response) => {
   }
   const room: Room = {
     id: getNextRoomId(),
-    name: data.name.trim(),
-    capacity: data.capacity,
-    floor: data.floor,
-    equipment: data.equipment,
+    ...RoomsMapper.toNewRoom(data),
   };
   rooms.push(room);
-  res.status(201).json(room);
+  res.status(201).json(RoomsMapper.toRoomDTO(room));
 });
 
 // PUT /rooms/:id: update of a room (all the fields are required)
