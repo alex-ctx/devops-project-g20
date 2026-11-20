@@ -4,6 +4,7 @@ import { Room } from '../models/room.model';
 import {
   filterRooms,
   isValidRoom,
+  isValidRoomDTO,
   parseRoomFilters,
 } from '../utils/rooms.utils';
 import { RoomsMapper } from '../mappers/rooms.mapper';
@@ -53,23 +54,26 @@ roomsController.post('/', (req: Request, res: Response) => {
   res.status(201).json(RoomsMapper.toRoomDTO(room));
 });
 
-// PUT /rooms/:id: update of a room (all the fields are required)
+// PUT /rooms/:id: update of a room
+// - The body is a full RoomDTO and its id must match the URL
 roomsController.put('/:id', (req: Request, res: Response) => {
+  const data: unknown = req.body;
+  if (!isValidRoomDTO(data)) {
+    res.status(400).json({ error: 'Invalid room data' });
+    return;
+  }
+  if (data.id !== Number(req.params.id)) {
+    res.status(400).json({ error: 'Room id does not match the URL' });
+    return;
+  }
   const room = findRoom(req.params.id);
   if (!room) {
     res.status(404).json({ error: 'Room not found' });
     return;
   }
-  const data: unknown = req.body;
-  if (!isValidRoom(data)) {
-    res.status(400).json({ error: 'Invalid room data' });
-    return;
-  }
-  room.name = data.name.trim();
-  room.capacity = data.capacity;
-  room.floor = data.floor;
-  room.equipment = data.equipment;
-  res.status(200).json(room);
+  const updatedRoom = RoomsMapper.fromRoomDTO(data);
+  rooms[rooms.indexOf(room)] = updatedRoom;
+  res.status(200).json(RoomsMapper.toRoomDTO(updatedRoom));
 });
 
 // DELETE /rooms/:id: deletion of a room without bookings
