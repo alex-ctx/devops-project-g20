@@ -5,9 +5,26 @@ import { isValidBooking, overlaps } from '../utils/bookings.utils';
 
 export const bookingsController = Router();
 
+/**
+ * Returns the booking with the given id, or undefined if it does not exist
+ */
+function findBooking(id: string): Booking | undefined {
+  return bookings.find((booking) => booking.id === Number(id));
+}
+
 // GET /bookings: list of all the bookings
 bookingsController.get('/', (_req: Request, res: Response) => {
   res.status(200).json(bookings);
+});
+
+// GET /bookings/:id: details of one booking
+bookingsController.get('/:id', (req: Request, res: Response) => {
+  const booking = findBooking(req.params.id);
+  if (!booking) {
+    res.status(404).json({ error: 'Booking not found' });
+    return;
+  }
+  res.status(200).json(booking);
 });
 
 // POST /bookings: creation of a booking
@@ -39,4 +56,15 @@ bookingsController.post('/', (req: Request, res: Response) => {
   };
   bookings.push(booking);
   res.status(201).json(booking);
+});
+
+// DELETE /bookings/:id: cancellation of a booking
+bookingsController.delete('/:id', (req: Request, res: Response) => {
+  const booking = findBooking(req.params.id);
+  if (!booking) {
+    res.status(404).json({ error: 'Booking not found' });
+    return;
+  }
+  bookings.splice(bookings.indexOf(booking), 1);
+  res.status(204).send();
 });
