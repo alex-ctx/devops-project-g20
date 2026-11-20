@@ -3,6 +3,7 @@ import {
   isValidBooking,
   isValidDate,
   isValidTime,
+  overlaps,
 } from '../src/utils/bookings.utils';
 
 const validBooking = {
@@ -83,5 +84,47 @@ describe('isValidBooking', () => {
 
   it('should reject an end time before the start time', () => {
     expect(isValidBooking({ ...validBooking, endTime: '09:00' })).toBe(false);
+  });
+});
+
+describe('overlaps', () => {
+  it('should detect two slots that overlap', () => {
+    expect(
+      overlaps(validBooking, {
+        ...validBooking,
+        startTime: '10:30',
+        endTime: '11:30',
+      }),
+    ).toBe(true);
+  });
+
+  it('should detect a slot inside another one', () => {
+    expect(
+      overlaps(validBooking, {
+        ...validBooking,
+        startTime: '10:15',
+        endTime: '10:45',
+      }),
+    ).toBe(true);
+  });
+
+  it('should accept two slots that only touch', () => {
+    expect(
+      overlaps(validBooking, {
+        ...validBooking,
+        startTime: '11:00',
+        endTime: '12:00',
+      }),
+    ).toBe(false);
+  });
+
+  it('should accept the same slot in another room', () => {
+    expect(overlaps(validBooking, { ...validBooking, roomId: 2 })).toBe(false);
+  });
+
+  it('should accept the same slot on another date', () => {
+    expect(
+      overlaps(validBooking, { ...validBooking, date: '2026-11-28' }),
+    ).toBe(false);
   });
 });
