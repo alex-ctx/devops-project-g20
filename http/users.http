@@ -34,6 +34,9 @@ GET http://localhost:3000/users/1 HTTP/1.1
 ### Get an unknown user (404)
 GET http://localhost:3000/users/99 HTTP/1.1
 
+### Get the booking history of a user
+GET http://localhost:3000/users/1/bookings HTTP/1.1
+
 ### Update a user
 PUT http://localhost:3000/users/1 HTTP/1.1
 Content-Type: application/json
