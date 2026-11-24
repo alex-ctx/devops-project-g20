@@ -1,15 +1,13 @@
-import { User } from '../models/user.model';
+import { NewUserDTO, UserDTO } from '../models/user.model';
 
-// Simple email format: something@something.something, without spaces
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function isValidUser(data: unknown): data is Omit<User, 'id'> {
+export function isValidUser(data: unknown): data is NewUserDTO {
   if (typeof data !== 'object' || data === null) {
     return false;
   }
-  const user = data as User;
+  const user = data as NewUserDTO;
 
-  // name: non-empty string
   if (typeof user.name !== 'string' || user.name.trim().length === 0) {
     return false;
   }
@@ -20,4 +18,10 @@ export function isValidUser(data: unknown): data is Omit<User, 'id'> {
   }
 
   return true;
+}
+
+//   Returns true if the data is a full user with its id (used for the update)
+
+export function isValidUserDTO(data: unknown): data is UserDTO {
+  return isValidUser(data) && Number.isInteger((data as UserDTO).id);
 }

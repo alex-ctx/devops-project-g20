@@ -1,7 +1,8 @@
 import { Request, Response, Router } from 'express';
 import { bookings, getNextUserId, rooms, users } from '../models/data';
 import { User } from '../models/user.model';
-import { isValidUser } from '../utils/users.utils';
+import { isValidUser, isValidUserDTO } from '../utils/users.utils';
+import { UsersMapper } from '../mappers/users.mapper';
 
 export const usersController = Router();
 
@@ -25,7 +26,7 @@ function isEmailUsed(email: string, excludedUserId?: number): boolean {
 
 // GET /users: list of the users
 usersController.get('/', (_req: Request, res: Response) => {
-  res.status(200).json(users);
+  res.status(200).json(users.map((user) => UsersMapper.toUserDTO(user)));
 });
 
 // GET /users/:id: details of one user
@@ -35,7 +36,7 @@ usersController.get('/:id', (req: Request, res: Response) => {
     res.status(404).json({ error: 'User not found' });
     return;
   }
-  res.status(200).json(user);
+  res.status(200).json(UsersMapper.toUserDTO(user));
 });
 
 // GET /users/:id/bookings: history of the bookings of one user, with the room
@@ -73,32 +74,36 @@ usersController.post('/', (req: Request, res: Response) => {
   }
   const user: User = {
     id: getNextUserId(),
-    name: data.name.trim(),
-    email: data.email.trim(),
+    ...UsersMapper.toNewUser(data),
   };
   users.push(user);
-  res.status(201).json(user);
+  res.status(201).json(UsersMapper.toUserDTO(user));
 });
 
-// PUT /users/:id: update of a user (all the fields are required)
+// PUT /users/:id: update of a user
+// - The body is a full UserDTO and its id must match the URL
 usersController.put('/:id', (req: Request, res: Response) => {
+  const data: unknown = req.body;
+  if (!isValidUserDTO(data)) {
+    res.status(400).json({ error: 'Invalid user data' });
+    return;
+  }
+  if (data.id !== Number(req.params.id)) {
+    res.status(400).json({ error: 'User id does not match the URL' });
+    return;
+  }
   const user = findUser(req.params.id);
   if (!user) {
     res.status(404).json({ error: 'User not found' });
-    return;
-  }
-  const data: unknown = req.body;
-  if (!isValidUser(data)) {
-    res.status(400).json({ error: 'Invalid user data' });
     return;
   }
   if (isEmailUsed(data.email, user.id)) {
     res.status(409).json({ error: 'Email already used' });
     return;
   }
-  user.name = data.name.trim();
-  user.email = data.email.trim();
-  res.status(200).json(user);
+  const updatedUser = UsersMapper.fromUserDTO(data);
+  users[users.indexOf(user)] = updatedUser;
+  res.status(200).json(UsersMapper.toUserDTO(updatedUser));
 });
 
 // DELETE /users/:id: deletion of a user without bookings
