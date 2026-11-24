@@ -87,7 +87,7 @@ describe('users endpoints', () => {
       await createUser();
       const response = await request(app)
         .put('/users/1')
-        .send({ ...validUser, name: 'Alice Dupont' });
+        .send({ id: 1, ...validUser, name: 'Alice Dupont' });
       expect(response.status).toBe(200);
       expect(response.body).toEqual({
         id: 1,
@@ -98,12 +98,16 @@ describe('users endpoints', () => {
 
     it('should accept to keep the same email', async () => {
       await createUser();
-      const response = await request(app).put('/users/1').send(validUser);
+      const response = await request(app)
+        .put('/users/1')
+        .send({ id: 1, ...validUser });
       expect(response.status).toBe(200);
     });
 
     it('should answer 404 on an unknown user', async () => {
-      const response = await request(app).put('/users/99').send(validUser);
+      const response = await request(app)
+        .put('/users/99')
+        .send({ id: 99, ...validUser });
       expect(response.status).toBe(404);
       expect(response.body).toEqual({ error: 'User not found' });
     });
@@ -112,9 +116,27 @@ describe('users endpoints', () => {
       await createUser();
       const response = await request(app)
         .put('/users/1')
-        .send({ ...validUser, name: '' });
+        .send({ id: 1, ...validUser, name: '' });
       expect(response.status).toBe(400);
       expect(response.body).toEqual({ error: 'Invalid user data' });
+    });
+
+    it('should answer 400 when the id is missing in the body', async () => {
+      await createUser();
+      const response = await request(app).put('/users/1').send(validUser);
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Invalid user data' });
+    });
+
+    it('should answer 400 when the id in the body does not match the URL', async () => {
+      await createUser();
+      const response = await request(app)
+        .put('/users/1')
+        .send({ id: 2, ...validUser });
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: 'User id does not match the URL',
+      });
     });
 
     it('should answer 409 when the email is used by another user', async () => {
@@ -124,7 +146,7 @@ describe('users endpoints', () => {
         .send({ name: 'Bob', email: 'bob@vinci.be' });
       const response = await request(app)
         .put('/users/2')
-        .send({ name: 'Bob', email: validUser.email });
+        .send({ id: 2, name: 'Bob', email: validUser.email });
       expect(response.status).toBe(409);
       expect(response.body).toEqual({ error: 'Email already used' });
     });
