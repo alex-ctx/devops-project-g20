@@ -79,13 +79,15 @@ describe('rooms endpoints', () => {
       await createRoom();
       const response = await request(app)
         .put('/rooms/1')
-        .send({ ...validRoom, capacity: 20 });
+        .send({ id: 1, ...validRoom, capacity: 20 });
       expect(response.status).toBe(200);
       expect(response.body).toEqual({ id: 1, ...validRoom, capacity: 20 });
     });
 
     it('should answer 404 on an unknown room', async () => {
-      const response = await request(app).put('/rooms/99').send(validRoom);
+      const response = await request(app)
+        .put('/rooms/99')
+        .send({ id: 99, ...validRoom });
       expect(response.status).toBe(404);
       expect(response.body).toEqual({ error: 'Room not found' });
     });
@@ -94,9 +96,27 @@ describe('rooms endpoints', () => {
       await createRoom();
       const response = await request(app)
         .put('/rooms/1')
-        .send({ ...validRoom, name: '' });
+        .send({ id: 1, ...validRoom, name: '' });
       expect(response.status).toBe(400);
       expect(response.body).toEqual({ error: 'Invalid room data' });
+    });
+
+    it('should answer 400 when the id is missing in the body', async () => {
+      await createRoom();
+      const response = await request(app).put('/rooms/1').send(validRoom);
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Invalid room data' });
+    });
+
+    it('should answer 400 when the id in the body does not match the URL', async () => {
+      await createRoom();
+      const response = await request(app)
+        .put('/rooms/1')
+        .send({ id: 2, ...validRoom });
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: 'Room id does not match the URL',
+      });
     });
   });
 

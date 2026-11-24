@@ -1,4 +1,4 @@
-import { Room } from '../models/room.model';
+import { NewRoomDTO, Room, RoomDTO } from '../models/room.model';
 
 export interface RoomFilters {
   minCapacity?: number;
@@ -7,11 +7,11 @@ export interface RoomFilters {
   name?: string;
 }
 
-export function isValidRoom(data: unknown): data is Omit<Room, 'id'> {
+export function isValidRoom(data: unknown): data is NewRoomDTO {
   if (typeof data !== 'object' || data === null) {
     return false;
   }
-  const room = data as Room;
+  const room = data as NewRoomDTO;
 
   // name: non-empty string
   if (typeof room.name !== 'string' || room.name.trim().length === 0) {
@@ -37,6 +37,13 @@ export function isValidRoom(data: unknown): data is Omit<Room, 'id'> {
   }
 
   return true;
+}
+
+/**
+ * Returns true if the data is a full room with its id (used for the update)
+ */
+export function isValidRoomDTO(data: unknown): data is RoomDTO {
+  return isValidRoom(data) && Number.isInteger((data as RoomDTO).id);
 }
 
 /**

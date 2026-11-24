@@ -3,6 +3,7 @@ import { Room } from '../src/models/room.model';
 import {
   filterRooms,
   isValidRoom,
+  isValidRoomDTO,
   parseRoomFilters,
 } from '../src/utils/rooms.utils';
 
@@ -144,5 +145,19 @@ describe('filterRooms', () => {
     expect(
       ids(filterRooms(rooms, { minCapacity: 10, equipment: 'projector' })),
     ).toEqual([1]);
+  });
+});
+
+describe('isValidRoomDTO', () => {
+  it('should accept a valid room with its id', () => {
+    expect(isValidRoomDTO({ id: 1, ...validRoom })).toBe(true);
+  });
+
+  it.each([undefined, '1', 1.5])('should reject the id %p', (id) => {
+    expect(isValidRoomDTO({ id, ...validRoom })).toBe(false);
+  });
+
+  it('should reject a room with invalid fields', () => {
+    expect(isValidRoomDTO({ id: 1, ...validRoom, capacity: 0 })).toBe(false);
   });
 });
