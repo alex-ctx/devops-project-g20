@@ -59,16 +59,20 @@ bookingsController.post('/', (req: Request, res: Response) => {
 });
 
 // PUT /bookings/:id: update of a booking (move or extend the slot)
-// - The id comes from the URL, the body contains all the other fields
+// - The body is a full booking and its id must match the URL
 bookingsController.put('/:id', (req: Request, res: Response) => {
+  const data: unknown = req.body;
+  if (!isValidBooking(data) || !Number.isInteger((data as Booking).id)) {
+    res.status(400).json({ error: 'Invalid booking data' });
+    return;
+  }
+  if ((data as Booking).id !== Number(req.params.id)) {
+    res.status(400).json({ error: 'Booking id does not match the URL' });
+    return;
+  }
   const booking = findBooking(req.params.id);
   if (!booking) {
     res.status(404).json({ error: 'Booking not found' });
-    return;
-  }
-  const data: unknown = req.body;
-  if (!isValidBooking(data)) {
-    res.status(400).json({ error: 'Invalid booking data' });
     return;
   }
   if (!rooms.some((room) => room.id === data.roomId)) {
