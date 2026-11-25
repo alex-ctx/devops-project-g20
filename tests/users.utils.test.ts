@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { isValidUser } from '../src/utils/users.utils';
+import { isValidUser, isValidUserDTO } from '../src/utils/users.utils';
 
 const validUser = {
   name: 'Alice Martin',
@@ -31,4 +31,18 @@ describe('isValidUser', () => {
       expect(isValidUser({ ...validUser, email })).toBe(false);
     },
   );
+});
+
+describe('isValidUserDTO', () => {
+  it('should accept a valid user with its id', () => {
+    expect(isValidUserDTO({ id: 1, ...validUser })).toBe(true);
+  });
+
+  it.each([undefined, '1', 1.5])('should reject the id %p', (id) => {
+    expect(isValidUserDTO({ id, ...validUser })).toBe(false);
+  });
+
+  it('should reject a user with invalid fields', () => {
+    expect(isValidUserDTO({ id: 1, ...validUser, email: 'alice' })).toBe(false);
+  });
 });
