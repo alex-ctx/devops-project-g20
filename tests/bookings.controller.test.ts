@@ -114,6 +114,100 @@ describe('bookings endpoints', () => {
     });
   });
 
+  describe('PUT /bookings/:id', () => {
+    it('should move the booking to another slot', async () => {
+      await createBooking();
+      const response = await request(app)
+        .put('/bookings/1')
+        .send({ id: 1, ...validBooking, startTime: '14:00', endTime: '15:00' });
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        id: 1,
+        ...validBooking,
+        startTime: '14:00',
+        endTime: '15:00',
+      });
+    });
+
+    it('should extend the booking without conflicting with itself', async () => {
+      await createBooking();
+      const response = await request(app)
+        .put('/bookings/1')
+        .send({ id: 1, ...validBooking, endTime: '12:00' });
+      expect(response.status).toBe(200);
+      expect(response.body.endTime).toBe('12:00');
+    });
+
+    it('should answer 409 when the new slot overlaps another booking', async () => {
+      await createBooking();
+      await createBooking({
+        ...validBooking,
+        startTime: '11:00',
+        endTime: '12:00',
+      });
+      const response = await request(app)
+        .put('/bookings/1')
+        .send({ id: 1, ...validBooking, endTime: '11:30' });
+      expect(response.status).toBe(409);
+      expect(response.body).toEqual({
+        error: 'Booking overlaps an existing booking',
+      });
+    });
+
+    it('should answer 400 when the body has no id', async () => {
+      await createBooking();
+      const response = await request(app).put('/bookings/1').send(validBooking);
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Invalid booking data' });
+    });
+
+    it('should answer 400 when the id does not match the URL', async () => {
+      await createBooking();
+      const response = await request(app)
+        .put('/bookings/1')
+        .send({ id: 2, ...validBooking });
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: 'Booking id does not match the URL',
+      });
+    });
+
+    it('should answer 404 on an unknown booking', async () => {
+      const response = await request(app)
+        .put('/bookings/99')
+        .send({ id: 99, ...validBooking });
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: 'Booking not found' });
+    });
+
+    it('should answer 400 on invalid data', async () => {
+      await createBooking();
+      const response = await request(app)
+        .put('/bookings/1')
+        .send({ id: 1, ...validBooking, endTime: '09:00' });
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Invalid booking data' });
+    });
+
+    it('should answer 404 on an unknown room', async () => {
+      await createBooking();
+      const response = await request(app)
+        .put('/bookings/1')
+        .send({ id: 1, ...validBooking, roomId: 99 });
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: 'Room not found' });
+    });
+
+    it('should answer 404 on an unknown user', async () => {
+      await createBooking();
+      const response = await request(app)
+        .put('/bookings/1')
+        .send({ id: 1, ...validBooking, userId: 99 });
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: 'User not found' });
+    });
+  });
+
   describe('DELETE /bookings/:id', () => {
     it('should delete the booking', async () => {
       await createBooking();
