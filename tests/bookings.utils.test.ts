@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   isValidBooking,
+  isValidBookingDTO,
   isValidDate,
   isValidTime,
   overlaps,
@@ -125,6 +126,22 @@ describe('overlaps', () => {
   it('should accept the same slot on another date', () => {
     expect(
       overlaps(validBooking, { ...validBooking, date: '2026-11-28' }),
+    ).toBe(false);
+  });
+});
+
+describe('isValidBookingDTO', () => {
+  it('should accept a valid booking with its id', () => {
+    expect(isValidBookingDTO({ id: 1, ...validBooking })).toBe(true);
+  });
+
+  it.each([undefined, '1', 1.5])('should reject the id %p', (id) => {
+    expect(isValidBookingDTO({ id, ...validBooking })).toBe(false);
+  });
+
+  it('should reject invalid booking data even with an id', () => {
+    expect(
+      isValidBookingDTO({ id: 1, ...validBooking, endTime: '09:00' }),
     ).toBe(false);
   });
 });

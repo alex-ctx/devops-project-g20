@@ -1,4 +1,4 @@
-import { Booking } from '../models/booking.model';
+import { BookingDTO, NewBookingDTO } from '../models/booking.model';
 
 // Date in YYYY-MM-DD format
 export function isValidDate(value: unknown): value is string {
@@ -10,11 +10,11 @@ export function isValidTime(value: unknown): value is string {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
-export function isValidBooking(data: unknown): data is Omit<Booking, 'id'> {
+export function isValidBooking(data: unknown): data is NewBookingDTO {
   if (typeof data !== 'object' || data === null) {
     return false;
   }
-  const booking = data as Booking;
+  const booking = data as NewBookingDTO;
 
   // roomId and userId must be positive integers
   if (!Number.isInteger(booking.roomId) || booking.roomId <= 0) {
@@ -42,13 +42,17 @@ export function isValidBooking(data: unknown): data is Omit<Booking, 'id'> {
   return true;
 }
 
+/**
+ * Returns true if the data is a full booking with its id (used for the update)
+ */
+export function isValidBookingDTO(data: unknown): data is BookingDTO {
+  return isValidBooking(data) && Number.isInteger((data as BookingDTO).id);
+}
+
 // Two bookings overlap if they are for the same room, on the same date,
 // and their time slots overlap (slots that only touch, like 10:00-11:00
 // and 11:00-12:00, do not overlap)
-export function overlaps(
-  a: Omit<Booking, 'id'>,
-  b: Omit<Booking, 'id'>,
-): boolean {
+export function overlaps(a: NewBookingDTO, b: NewBookingDTO): boolean {
   return (
     a.roomId === b.roomId &&
     a.date === b.date &&

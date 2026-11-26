@@ -1,7 +1,12 @@
 import { Request, Response, Router } from 'express';
 import { bookings, getNextBookingId, rooms, users } from '../models/data';
 import { Booking } from '../models/booking.model';
-import { isValidBooking, overlaps } from '../utils/bookings.utils';
+import {
+  isValidBooking,
+  isValidBookingDTO,
+  overlaps,
+} from '../utils/bookings.utils';
+import { BookingsMapper } from '../mappers/bookings.mapper';
 
 export const bookingsController = Router();
 
@@ -14,7 +19,9 @@ function findBooking(id: string): Booking | undefined {
 
 // GET /bookings: list of all the bookings
 bookingsController.get('/', (_req: Request, res: Response) => {
-  res.status(200).json(bookings);
+  res
+    .status(200)
+    .json(bookings.map((booking) => BookingsMapper.toBookingDTO(booking)));
 });
 
 // GET /bookings/:id: details of one booking
@@ -24,7 +31,7 @@ bookingsController.get('/:id', (req: Request, res: Response) => {
     res.status(404).json({ error: 'Booking not found' });
     return;
   }
-  res.status(200).json(booking);
+  res.status(200).json(BookingsMapper.toBookingDTO(booking));
 });
 
 // POST /bookings: creation of a booking
@@ -48,25 +55,21 @@ bookingsController.post('/', (req: Request, res: Response) => {
   }
   const booking: Booking = {
     id: getNextBookingId(),
-    roomId: data.roomId,
-    userId: data.userId,
-    date: data.date,
-    startTime: data.startTime,
-    endTime: data.endTime,
+    ...BookingsMapper.toNewBooking(data),
   };
   bookings.push(booking);
-  res.status(201).json(booking);
+  res.status(201).json(BookingsMapper.toBookingDTO(booking));
 });
 
 // PUT /bookings/:id: update of a booking (move or extend the slot)
-// - The body is a full booking and its id must match the URL
+// - The body is a full BookingDTO and its id must match the URL
 bookingsController.put('/:id', (req: Request, res: Response) => {
   const data: unknown = req.body;
-  if (!isValidBooking(data) || !Number.isInteger((data as Booking).id)) {
+  if (!isValidBookingDTO(data)) {
     res.status(400).json({ error: 'Invalid booking data' });
     return;
   }
-  if ((data as Booking).id !== Number(req.params.id)) {
+  if (data.id !== Number(req.params.id)) {
     res.status(400).json({ error: 'Booking id does not match the URL' });
     return;
   }
@@ -92,12 +95,9 @@ bookingsController.put('/:id', (req: Request, res: Response) => {
     res.status(409).json({ error: 'Booking overlaps an existing booking' });
     return;
   }
-  booking.roomId = data.roomId;
-  booking.userId = data.userId;
-  booking.date = data.date;
-  booking.startTime = data.startTime;
-  booking.endTime = data.endTime;
-  res.status(200).json(booking);
+  const updatedBooking = BookingsMapper.fromBookingDTO(data);
+  bookings[bookings.indexOf(booking)] = updatedBooking;
+  res.status(200).json(BookingsMapper.toBookingDTO(updatedBooking));
 });
 
 // DELETE /bookings/:id: cancellation of a booking
