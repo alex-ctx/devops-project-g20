@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { rooms, users, bookings } from '../models/data';
-import { toCsv } from '../utils/csv';
+import { toCsv } from '../utils/csv.utils';
 
 export function exportRooms(_req: Request, res: Response): void {
   const csv = toCsv(rooms, ['id', 'name', 'capacity', 'floor', 'equipment']);

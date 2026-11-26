@@ -1,4 +1,4 @@
-import { toCsv } from '../src/utils/csv';
+import { toCsv } from '../src/utils/csv.utils';
 import { describe, expect, it } from '@jest/globals';
 
 describe('toCsv', () => {
