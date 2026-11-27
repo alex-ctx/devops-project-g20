@@ -82,7 +82,7 @@ Develop a REST API in Node.js + Express + TypeScript to manage room bookings, wi
 
 ## 🌿 Git workflow
 
-- One feature branch per work item, named `feature/<id>-<description>` (for example `feature/12-add-room-search-filters`).
+- One feature branch per work item, named `feature/<id>-<description>` (for example `feature/12-add-room-search-filters`). And for bug : `bugfix/<id>-<description>`
 - Commit messages follow the format `<type>: <description> #<id>` (for example `feat: add room search filters #12`).
 - Pull requests are merged with Basic merge (no fast-forward), never squashed. The branches are kept after the merge.
 - Branch policies on `main`: at least one reviewer from another team member, linked work items required, basic merge only.
@@ -95,7 +95,7 @@ Develop a REST API in Node.js + Express + TypeScript to manage room bookings, wi
 | Alexandre Cantinaux | Project setup (skeleton, Prettier, ESLint, Jest) + CI pipeline + Rooms API (CRUD, validation, search, DTOs and mapper) + tests and HTTP requests + code reviews |
 | Clément Lorette     | Users API (CRUD, user booking history, DTOs and mapper) + tests and HTTP requests + code reviews                                                                |
 | Thibaut de Radiguès | Bookings API (booking model and validation, CRUD endpoints, booking update to extend or move a slot, DTOs and mapper) + tests and HTTP requests + code reviews  |
-| Lucas Taelman       | CSV export API (CSV conversion utility, export endpoints for rooms, users and bookings) + tests + code reviews                                                  |
+| Lucas Taelman       | CSV export API (CSV conversion utility, export endpoints for rooms, users and bookings using DTOs and mapper) + tests + code reviews                            |
 
 ## Conclusion
 
