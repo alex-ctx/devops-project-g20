@@ -43,7 +43,9 @@ describe('CSV export endpoints', () => {
 
     const response = await request(app).get('/export/rooms');
 
-    expect(response.text.split('\n')[1]).toBe('1;Room A;12;2;projector,whiteboard');
+    expect(response.text.split('\n')[1]).toBe(
+      '1;Room A;12;2;projector,whiteboard',
+    );
   });
 
   it('GET /export/users returns the users data', async () => {
@@ -73,4 +75,3 @@ describe('CSV export endpoints', () => {
     expect(response.text.split('\n')[1]).toBe('1;2;3;2026-11-27;09:00;10:00');
   });
 });
-
